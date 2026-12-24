@@ -1,27 +1,27 @@
 ---
 name: prelaunch
 description: >-
-  Run a comprehensive 28-point pre-launch security and readiness audit on an
-  application before going live, ending with a prioritized list of the most
-  urgent fixes. Triggered when the user types "/prelaunch" (optionally with
-  arguments like a target path, "--quick", or "--fix"), or asks for a
+  Run a comprehensive 31-point pre-launch security, anti-cloning, and readiness
+  audit on an application before going live, ending with a prioritized list of
+  the most urgent fixes. Triggered when the user types "/prelaunch" (optionally
+  with arguments like a target path, "--quick", or "--fix"), or asks for a
   pre-launch security checklist / pemeriksaan keamanan sebelum launch aplikasi.
 ---
 
 # Pre-Launch Security & Readiness Audit (`/prelaunch`)
 
-Audit the target codebase/application against all **28 pre-launch checks**, verify protections with concrete evidence, and deliver an actionable report ending with the **most urgent fixes to resolve first**.
+Audit the target codebase/application against all **31 pre-launch controls**, verify protections with non-destructive stranger testing, and deliver an actionable report ending with the **most urgent fixes to resolve first**.
 
 ## Invocation Modes
 
-- `/prelaunch` — Full 28-point read-only audit of the current workspace.
+- `/prelaunch` — Full 31-point read-only audit of the current workspace.
 - `/prelaunch <path>` — Audit a specific subdirectory or repo path.
-- `/prelaunch --quick` — Fast pass focused on `P0`/`P1` blockers (secrets, auth, DB, payment, exposed files, debug mode, git history, vulnerable deps). Still list all 28 items (mark skipped deep items as `MANUAL` / not inspected).
+- `/prelaunch --quick` — Fast pass focused on `P0`/`P1` blockers (secrets, auth, DB, payment, exposed files, source maps, debug mode, git history, vulnerable deps). Still list all 31 items (mark skipped deep items as `MANUAL` / not inspected).
 - `/prelaunch --fix` — Run the full audit first, present the report and urgent priority list, then apply safe fixes **after** user confirmation (never silently rotate keys, rewrite git history, or touch live production).
 
 ## Core Operating Rules
 
-1. **Read-only by default**: Do not modify source code, delete packages, rewrite git history, or run destructive/offensive tests against live production URLs unless explicitly instructed.
+1. **Read-only by default**: Never modify source code, update/uninstall packages, rotate keys, rewrite git history, or run destructive/offensive tests against live production URLs unless explicitly instructed (e.g., `/prelaunch --fix` after confirmation).
 2. **Evidence over speculation**: Every `PASS`, `FAIL`, or `WARN` must cite concrete evidence (`file:line`, config key, dependency name/version, or command output). Never report hypothetical flaws as confirmed failures.
 3. **Redact secrets**: If you find a real API key, token, password, or private key, **never echo the full value** in your output or report. Show only the file, line, variable name, and a redacted preview (e.g., `sk_live_****...9a2f`).
 4. **Honest scope**: Items that depend on external hosting/dashboard state (TLS certificates, DNS, WAF, cloud IAM, live DB rules, revoked keys) should be marked `MANUAL` with exact steps for the user to verify.
@@ -33,63 +33,74 @@ Audit the target codebase/application against all **28 pre-launch checks**, veri
 Quickly map the project before checking individual items:
 - Read root manifests (`package.json`, `pyproject.toml`, `requirements.txt`, `go.mod`, `composer.json`, `Cargo.toml`, `Gemfile`, etc.).
 - Identify framework (Next.js, Express, Django, FastAPI, Laravel, Rails, Go, etc.), database/ORM, auth mechanism, payment SDK (Stripe, Midtrans, Xendit, Paddle, etc.), file upload handler, deployment config (`Dockerfile`, `vercel.json`, `wrangler.*`, `netlify.toml`, `.github/workflows/`), and `.gitignore`.
-- Check if the workspace is a git repository (`git rev-parse --is-inside-work-tree`) so Check #24 can run safely.
+- Check if the workspace is a git repository (`git rev-parse --is-inside-work-tree`) so Check #13 can run safely.
 
-### Phase 2: Execute All 28 Checks
+### Phase 2: Audit All 31 Controls
 
 Read [checks-catalog.md](./references/checks-catalog.md) for concrete search patterns, commands, and stack-specific red flags.
 
-Evaluate **every** item below and assign one status:
+Evaluate **every** item (`1–31`) and assign one status:
 - `PASS` — Verified protected with evidence.
 - `FAIL` — Confirmed missing, broken, or misconfigured (cite `file:line` or command output).
 - `WARN` — Partially implemented, weak default, or risky pattern needing hardening.
-- `N/A` — Feature does not exist in this app (state why briefly, e.g., "No file upload endpoint").
+- `N/A` — Feature or requirement does not apply to this project (state why briefly, e.g., "No file upload endpoint" or "Intentionally open-source repository").
 - `MANUAL` — Requires checking live hosting/cloud/dashboard or manual confirmation.
 
 #### Group A — Identity, Authentication & Access Control
-1. **Proper authentication** — Enforce auth on every non-public route/API; verify tokens server-side; avoid spoofable client headers.
-5. **Hash passwords** — Use `argon2id`, `scrypt`, or `bcrypt` (cost >= 10); reject plaintext, MD5, SHA-1, or unsalted SHA-256.
-9. **Lock down admin routes** — Require strict server-side role/permission checks on all admin endpoints/pages, never just hidden UI or client-side checks.
-15. **Secure session cookies** — Set `HttpOnly`, `Secure`, `SameSite=Lax|Strict`, short/appropriate `Max-Age`, and regenerate session ID on login/privilege change.
-16. **Add CSRF protection** — Protect cookie-authenticated state-changing requests (`POST`/`PUT`/`PATCH`/`DELETE`) with CSRF tokens, `SameSite`, and/or `Origin`/`Referer` validation.
-17. **Make password reset links expire** — Use CSPRNG one-time tokens, short TTL (e.g., 15–60 min), hash stored tokens, invalidate after use, and avoid user enumeration.
+1. **Proper authentication** — Enforce auth on every non-public route/API; verify sessions/tokens server-side; avoid spoofable client headers (`x-user-id`, `req.body.userId`).
+2. **Hash passwords** — Use `argon2id`, `scrypt`, or `bcrypt` (cost >= 10); reject plaintext, MD5, SHA-1, or unsalted SHA-256.
+3. **Lock down admin routes** — Require strict server-side role/permission checks on all admin endpoints/pages, never just hidden UI or client-side checks.
+4. **Enforce object-level authorization (IDOR / BOLA)** — Verify ownership or tenant scoping on every resource endpoint (`/orders/:id`, `/users/:id`, `/documents/:id`).
+5. **Secure session cookies** — Set `HttpOnly`, `Secure`, `SameSite=Lax|Strict`, appropriate `Max-Age`, and regenerate session ID on login/privilege change.
+6. **Add CSRF protection** — Protect cookie-authenticated state-changing requests (`POST`/`PUT`/`PATCH`/`DELETE`) with CSRF tokens, `SameSite`, and/or `Origin`/`Referer` validation.
+7. **Make password reset links expire** — Use CSPRNG one-time tokens, short TTL (15–60 min), hash stored tokens, invalidate after use, and avoid user enumeration.
 
 #### Group B — Secrets, Configuration & Data Exposure
-2. **Hide API keys** — Keep private keys server-side only; never expose secrets via `NEXT_PUBLIC_*`, `VITE_*`, `REACT_APP_*`, mobile bundles, or hardcoded strings.
-3. **Secure your database** — Enforce least-privilege DB credentials, TLS connections, network restrictions, and Row Level Security (RLS) / tenant scoping where applicable (e.g., Supabase/Firebase/Postgres).
-11. **Check environment variables** — Validate required env vars at startup; ensure `.env*` files are gitignored; keep `.env.example` free of real values; check separate prod vs dev configs.
-20. **Disable production debug mode** — Ensure `DEBUG=false`, `APP_DEBUG=false`, `NODE_ENV=production`, no verbose stack traces, no dev error pages, no exposed profiling/Swagger/GraphQL playground in prod unless protected.
-23. **Check for exposed files** — Block public serving of `.env`, `.git`, `.sql`, backups, `.log`, `.DS_Store`, source maps (`*.js.map`), private keys, or internal docs in `public/` / static directories.
-24. **Scan Git history for leaked secrets** — Inspect commit history using `gitleaks`/`trufflehog` (if installed) or safe `git log` pattern search for keys, tokens, credentials, and previously committed `.env` files.
-25. **Revoke + replace compromised keys** — For **every** real secret found in code, frontend bundles, public assets, or git history, list it for immediate rotation/revocation (deleting the line from git is NOT enough).
+8. **Hide API keys (no keys in frontend)** — Keep private keys server-side only; never expose secrets via `NEXT_PUBLIC_*`, `VITE_*`, `REACT_APP_*`, client bundles (`dist/`, `.next/static/`), or hardcoded strings.
+9. **Secure your database** — Enforce least-privilege DB credentials, TLS connections, network restrictions, and Row Level Security (RLS) / tenant policies where applicable.
+10. **Validate environment variables & `.gitignore`** — Validate required env vars at startup (no insecure dev fallbacks); ensure `.env*` files are gitignored and `.env.example` contains placeholders only.
+11. **Disable production debug mode & source maps** — Ensure `DEBUG=false`, `APP_DEBUG=false`, `NODE_ENV=production`, **source maps off in live builds** (`sourcemap: false`, `productionBrowserSourceMaps: false`, no `*.js.map` emitted), no verbose stack traces, and no exposed Swagger/GraphQL playground/profiler in prod.
+12. **Block `/.git`, `.env`, backups & exposed files** — Block public serving of `.git/`, `.env*`, backups (`.bak`, `.old`, `.sql`, `.zip`, `.tar.gz`, `.swp`), `.log`, `.DS_Store`, and private keys at web-server/CDN/Docker level, and keep them out of `public/` / `dist/`.
+13. **Scan Git history for leaked secrets** — Inspect commit history using `gitleaks`/`trufflehog` (if installed) or safe `git log` pattern searches for keys, tokens, credentials, and previously committed `.env` files.
+14. **List compromised keys for revocation & rotation** — For **every** real secret found in code, frontend bundles, or git history (or dev keys reused for prod), list it for immediate revocation and rotation with new keys (deleting from HEAD is NOT enough).
 
 #### Group C — Input, Output & Business Logic
-6. **Validate forms server-side** — Validate and sanitize all request bodies, query params, and path params on the server with strict schemas (Zod/Joi/Pydantic/etc.); never trust client-side validation alone.
-7. **Protect against XSS (Cross-Site Scripting)** — Escape/encode untrusted output; audit `dangerouslySetInnerHTML`, `innerHTML`, `v-html`, `{@html}`, `document.write`, `|safe`, `raw()`; check DOM sanitization (e.g., DOMPurify).
-10. **Use parameterized queries** — Eliminate SQL/NoSQL/command string concatenation or interpolation; audit `$queryRawUnsafe`, `execute(f"...")`, raw ORM fragments, and shell exec calls.
-18. **Restrict file upload types + sizes** — Enforce allowlist of MIME + extension + magic bytes, max file size, randomized server-generated filenames, safe storage outside webroot, and non-executable serving.
-19. **Verify prices + payments** — Recompute prices, discounts, taxes, and totals server-side from authoritative DB records; verify webhook HMAC signatures; enforce idempotency and handle currency/rounding/negative quantities.
+15. **Validate forms server-side** — Validate and sanitize all request bodies, query params, and path params on the server with strict schemas (Zod/Joi/Pydantic/etc.); prevent mass assignment.
+16. **Protect against XSS (Cross-Site Scripting)** — Escape/encode untrusted output; audit `dangerouslySetInnerHTML`, `innerHTML`, `v-html`, `{@html}`, `document.write`, `|safe`, `raw()`; check DOM sanitization (e.g., DOMPurify).
+17. **Use parameterized queries** — Eliminate SQL/NoSQL/command string concatenation or interpolation; audit `$queryRawUnsafe`, `execute(f"...")`, raw ORM fragments, and shell exec calls.
+18. **Protect against SSRF, Open Redirect & Path Traversal** — Block private/metadata IPs on server-side URL fetches, allowlist redirect targets (`?next=`, `?redirect=`), and sanitize paths before `fs`/`open` calls.
+19. **Restrict file upload types + sizes** — Enforce allowlist of MIME + extension + magic bytes, max file size, randomized server-generated filenames, safe storage outside webroot, and non-executable serving.
+20. **Verify prices, payments & race conditions** — Recompute prices, discounts, taxes, and totals server-side from authoritative DB records; verify webhook HMAC signatures; enforce idempotency and atomic DB transactions/locks for balances and coupons (TOCTOU).
+21. **Audit JWT & cryptography configuration** — Verify strong signing algorithms (reject `alg: none` and weak/hardcoded secrets), enforce `exp`/`iss`/`aud`, and use CSPRNG for security-sensitive tokens.
 
 #### Group D — Transport, Headers & Runtime Hardening
-4. **Enforce HTTPS** — Redirect HTTP -> HTTPS, configure HSTS (`Strict-Transport-Security`), avoid mixed content and `http://` external API/webhook URLs in production configs.
-8. **Log + monitor suspicious activity** — Log auth failures, admin actions, permission denials, payment events, and unexpected errors with structured logging; ensure secrets/PII are not logged; check alerting/monitoring integration (e.g., Sentry).
-12. **Add rate limiting** — Apply rate limiting/throttling to login, signup, password reset, OTP, AI/expensive endpoints, webhooks, and public APIs (prefer shared store like Redis for multi-instance deploys).
-13. **Restrict CORS settings** — Avoid `Access-Control-Allow-Origin: *` with credentials, blind origin reflection, or overly broad regexes; explicitly allowlist trusted origins, methods, and headers.
-14. **Add security headers** — Configure `Content-Security-Policy`, `X-Content-Type-Options: nosniff`, `X-Frame-Options` / `frame-ancestors`, `Referrer-Policy`, `Permissions-Policy`, and `Strict-Transport-Security`.
+22. **Enforce HTTPS & TLS verification** — Redirect HTTP -> HTTPS, avoid mixed content and `http://` external API/webhook URLs in production configs, and never disable TLS certificate verification (`rejectUnauthorized: false`, `verify=False`).
+23. **Log + monitor suspicious activity** — Log auth failures, admin actions, permission denials, payment events, and unexpected errors with structured logging; ensure secrets/PII are not logged; check alerting/monitoring integration (e.g., Sentry).
+24. **Add rate limiting** — Apply rate limiting/throttling to login, signup, password reset, OTP, AI/expensive endpoints, webhooks, and public APIs (prefer shared store like Redis for multi-instance deploys).
+25. **Restrict CORS settings** — Avoid `Access-Control-Allow-Origin: *` with credentials, blind origin reflection, or overly broad regexes; explicitly allowlist trusted origins, methods, and headers.
+26. **Add security headers (including HSTS & CSP)** — Configure `Content-Security-Policy`, `Strict-Transport-Security`, `X-Content-Type-Options: nosniff`, `X-Frame-Options` / `frame-ancestors`, `Referrer-Policy`, and `Permissions-Policy`.
 
-#### Group E — Supply Chain, Verification & Reporting
-21. **Update vulnerable dependencies** — Run the ecosystem's read-only audit command (`npm audit`, `pnpm audit`, `pip-audit`, `composer audit`, `govulncheck`, `cargo audit`, etc.) and highlight High/Critical CVEs.
-22. **Remove unused packages** — Check for dead/unused dependencies (e.g., `depcheck`/`knip` or manifest vs import comparison) that widen the attack surface and bundle size.
-26. **Run a thorough security review** — Check for cross-cutting flaws not caught above: IDOR/BOLA (missing ownership checks), SSRF, open redirects, path traversal, mass assignment, race conditions (TOCTOU on coupons/balances), and weak crypto/JWT config (`alg: none`, hardcoded secret, missing `exp`).
-27. **Test the protections** — Run existing automated tests/build checks and, where safe (local/unit/static), verify key guards (unauthenticated access returns 401/403, invalid input returns 400/422, expired reset token rejected, oversized upload rejected). Clearly distinguish **tested locally** vs **needs staging/live verification**.
-28. **Report of findings + fixes** — Compile the complete structured report using [report-template.md](./references/report-template.md), including exact locations, fix snippets/commands, and the final urgent priority list.
+#### Group E — Supply Chain, Anti-Cloning & Package Hygiene
+27. **Audit vulnerable dependencies** — Run the ecosystem's read-only audit command (`npm audit`, `pnpm audit`, `pip-audit`, `composer audit`, `govulncheck`, `cargo audit`, etc.) and flag reachable High/Critical CVEs for update.
+28. **Audit unused packages** — Check for dead/unused dependencies (static import comparison or `depcheck`/`knip` if installed) that widen the attack surface and bundle size.
+29. **Keep private repos & preview deployments protected** — Verify private repository visibility (mark `N/A` if intentionally open-source) and ensure preview/staging deployments (Vercel Preview, Netlify Deploy Preview, Cloudflare Pages) require authentication/access control.
+30. **Disable folder listings (directory indexing)** — Ensure directory auto-indexing is off across web servers, frameworks, and storage buckets (`autoindex off;` in Nginx, `Options -Indexes` in Apache, no `serve-index` in Express, S3/R2/GCS public listing disabled).
+31. **Check what each package ships** — For publishable packages, audit `package.json` (`files`, `.npmignore`) and `npm pack --dry-run`; for web apps, inspect production build output (`dist/`, `.next/`, `build/`) to ensure no internal source, tests, `.env`, or unintended assets are shipped.
 
-### Phase 3: Score Urgency & Determine Launch Verdict
+### Phase 3: Test Protections (Test Like a Stranger)
+
+Run available non-destructive verification in the workspace (build, typecheck, lint, existing tests) and, when a local/staging server is reachable, probe from an unauthenticated stranger / low-privilege perspective:
+- Probe `/.git/HEAD`, `/.env`, `/backup.zip`, `/*.js.map`, and directory URLs (`/assets/`, `/uploads/`) to confirm `403`/`404` and no folder listing.
+- Send unauthenticated requests to protected/admin API routes to confirm `401`/`403` (never `200` with data).
+- Test cross-user/IDOR access and malformed input (`400`/`422` without stack traces).
+- Clearly distinguish **tested locally** vs **needs staging/live verification** in the report.
+
+### Phase 4: Score Urgency, Determine Verdict & Deliver Report
 
 Assign every `FAIL` and `WARN` finding an urgency tier:
 - **`P0 — BLOCKER`** — Direct compromise, data breach, payment loss, or exposed live secret (e.g., leaked live keys in repo/git, unauth admin routes, SQLi/RCE, client-trusted payment amounts, plaintext passwords, disabled auth/RLS on sensitive data). **Must fix before launch.**
-- **`P1 — TINGGI`** — High-risk exploitability or major compliance/security gap (e.g., missing CSRF on cookie auth, XSS, missing rate limit on auth/OTP, CORS wildcard + credentials, missing password reset expiry, unrestricted file upload, High/Critical reachable CVE, production debug mode on). **Strongly recommended before public traffic.**
-- **`P2 — SEDANG`** — Meaningful defense-in-depth gap (e.g., missing CSP/security headers, incomplete cookie flags, unused dependencies, weak logging/alerting, non-expiring non-critical tokens). **Fix in the first week after launch.**
+- **`P1 — TINGGI`** — High-risk exploitability or major compliance/security gap (e.g., missing CSRF on cookie auth, XSS, IDOR, SSRF, missing rate limit on auth/OTP, CORS wildcard + credentials, missing password reset expiry, unrestricted file upload, High/Critical reachable CVE, production debug mode/source maps on). **Strongly recommended before public traffic.**
+- **`P2 — SEDANG`** — Meaningful defense-in-depth gap (e.g., missing CSP/security headers, incomplete cookie flags, unused dependencies, weak logging/alerting). **Fix in the first week after launch.**
 - **`P3 — RENDAH`** — Hygiene & hardening improvements (e.g., minor low-severity transitive dep, tightening header directives, documentation cleanup). **Backlog.**
 
 Compute **Launch Verdict**:
@@ -97,9 +108,7 @@ Compute **Launch Verdict**:
 - **`GO WITH CONDITIONS`** — Zero `P0` issues, one or more `P1` issues or critical `MANUAL` checks pending.
 - **`GO`** — Zero `P0` and zero `P1` issues (only `P2`/`P3` or all `PASS`).
 
-### Phase 4: Deliver Report & Urgent Action Plan
-
-Follow [report-template.md](./references/report-template.md) strictly.
+Deliver the complete report following [report-template.md](./references/report-template.md) strictly:
 - Match the user's language (Indonesian when invoked in Indonesian, English when invoked in English).
-- **Always end the report with `Rekomendasi Perbaikan Paling Mendesak` (Most Urgent Fixes First)** — a concise, ranked Top 3–5 action list ordered by `Urgency (P0 → P1) × Blast Radius × Ease of Fix`, telling the user **what to fix first, why it matters, exact file/location, and estimated effort** so they can act immediately.
+- **Always end the report with `Rekomendasi Perbaikan Paling Mendesak` (Most Urgent Fixes First)** — a concise, ranked Top 3–5 action list ordered by `Urgency (P0 -> P1) x Blast Radius x Ease of Fix`, telling the user **what to fix first, why it matters, exact file/location, and estimated effort**.
 - Never claim a finding is fixed unless you actually applied and re-verified the fix.

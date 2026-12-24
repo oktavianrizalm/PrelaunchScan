@@ -2,12 +2,12 @@
 
 [English Version](./README.en.md)
 
-Skill untuk AI Agent (Antigravity & kompatibel dengan format `SKILL.md`) yang melakukan pemeriksaan keamanan dan kesiapan aplikasi menyeluruh terhadap **28 item penting** sebelum aplikasi dirilis (*launch*). Di akhir laporan, AI Agent memberikan **verdict launch** (`NO-GO` / `GO WITH CONDITIONS` / `GO`) serta daftar **Rekomendasi Perbaikan Paling Mendesak** yang diurutkan berdasarkan tingkat risiko dan kemudahan perbaikan.
+Skill untuk AI Agent (Antigravity & kompatibel dengan format `SKILL.md`) yang melakukan pemeriksaan keamanan, anti-cloning, dan kesiapan aplikasi menyeluruh terhadap **31 kontrol penting** sebelum aplikasi dirilis (*launch*). Di akhir laporan, AI Agent memberikan **verdict launch** (`NO-GO` / `GO WITH CONDITIONS` / `GO`) serta daftar **Rekomendasi Perbaikan Paling Mendesak** yang diurutkan berdasarkan tingkat risiko dan kemudahan perbaikan.
 
 ## Fitur Utama
 
 - **Trigger cepat**: cukup ketik `/prelaunch` di chat AI Agent.
-- **Read-only by default**: tidak mengubah kode, menghapus dependency, atau menulis ulang riwayat Git tanpa konfirmasi eksplisit.
+- **Read-only by default**: tidak mengubah kode, meng-update/menghapus dependency, atau menulis ulang riwayat Git tanpa konfirmasi eksplisit.
 - **Berbasis bukti**: setiap status (`PASS`, `FAIL`, `WARN`, `MANUAL`, `N/A`) wajib menyertakan referensi `file:line`, konfigurasi, atau output command.
 - **Sensor secret otomatis**: tidak pernah menampilkan nilai penuh API key, token, atau private key di laporan.
 - **Prioritas yang jelas**: setiap temuan diberi label urgensi **`P0`–`P3`** dan ditutup dengan daftar aksi paling mendesak.
@@ -16,50 +16,55 @@ Skill untuk AI Agent (Antigravity & kompatibel dengan format `SKILL.md`) yang me
 
 | Command | Fungsi |
 | --- | --- |
-| `/prelaunch` | Audit penuh 28 item (read-only) pada workspace saat ini |
+| `/prelaunch` | Audit penuh 31 kontrol (read-only) pada workspace saat ini |
 | `/prelaunch <path>` | Audit subfolder atau path repositori tertentu |
 | `/prelaunch --quick` | Pemeriksaan cepat fokus ke blocker `P0`/`P1` |
 | `/prelaunch --fix` | Audit penuh terlebih dahulu, lalu terapkan perbaikan aman setelah konfirmasi pengguna |
 
-## Daftar 28 Item Pemeriksaan
+## Daftar 31 Kontrol Pemeriksaan
 
-### A. Identitas, Autentikasi & Kontrol Akses
+### A. Identitas, Autentikasi & Kontrol Akses (`1–7`)
 1. Proper authentication
-5. Hash passwords
-9. Lock down admin routes
-15. Secure session cookies
-16. Add CSRF protection
-17. Make password reset links expire
+2. Hash passwords
+3. Lock down admin routes
+4. Enforce object-level authorization (IDOR / BOLA)
+5. Secure session cookies
+6. Add CSRF protection
+7. Make password reset links expire
 
-### B. Secrets, Konfigurasi & Eksposur Data
-2. Hide API keys
-3. Secure your database
-11. Check environment variables
-20. Disable production debug mode
-23. Check for exposed files
-24. Scan Git history for leaked secrets
-25. Revoke + replace compromised keys
+### B. Secrets, Konfigurasi & Eksposur Data (`8–14`)
+8. Hide API keys (no keys in frontend)
+9. Secure your database
+10. Validate environment variables & `.gitignore`
+11. Disable production debug mode & source maps
+12. Block `/.git`, `.env`, backups & exposed files
+13. Scan Git history for leaked secrets
+14. List compromised keys for revocation & rotation
 
-### C. Input, Output & Logika Bisnis
-6. Validate forms server-side
-7. Protect against XSS (Cross-Site Scripting)
-10. Use parameterized queries
-18. Restrict file upload types + sizes
-19. Verify prices + payments
+### C. Input, Output & Logika Bisnis (`15–21`)
+15. Validate forms server-side
+16. Protect against XSS (Cross-Site Scripting)
+17. Use parameterized queries
+18. Protect against SSRF, Open Redirect & Path Traversal
+19. Restrict file upload types + sizes
+20. Verify prices, payments & race conditions
+21. Audit JWT & cryptography configuration
 
-### D. Transport, Header & Hardening Runtime
-4. Enforce HTTPS
-8. Log + monitor suspicious activity
-12. Add rate limiting
-13. Restrict CORS settings
-14. Add security headers
+### D. Transport, Header & Hardening Runtime (`22–26`)
+22. Enforce HTTPS & TLS verification
+23. Log + monitor suspicious activity
+24. Add rate limiting
+25. Restrict CORS settings
+26. Add security headers (including HSTS & CSP)
 
-### E. Supply Chain, Verifikasi & Laporan
-21. Update vulnerable dependencies
-22. Remove unused packages
-26. Run a thorough security review
-27. Test the protections
-28. Report of findings + fixes
+### E. Supply Chain, Anti-Cloning & Kebersihan Paket (`27–31`)
+27. Audit vulnerable dependencies
+28. Audit unused packages
+29. Keep private repos & preview deployments protected
+30. Disable folder listings (directory indexing)
+31. Check what each package ships
+
+> Selain 31 kontrol di atas, alur `/prelaunch` juga menjalankan **Phase 3 (Test Like a Stranger)** untuk pengujian non-destruktif dan **Phase 4** untuk menyusun laporan serta daftar prioritas perbaikan paling mendesak.
 
 ## Struktur Repositori
 
@@ -70,7 +75,7 @@ Skill untuk AI Agent (Antigravity & kompatibel dengan format `SKILL.md`) yang me
 │       └── prelaunch/
 │           ├── SKILL.md                      # Instruksi utama & alur 4 fase
 │           └── references/
-│               ├── checks-catalog.md         # Pola pencarian & command audit untuk 28 item
+│               ├── checks-catalog.md         # Pola pencarian & command audit untuk 31 kontrol
 │               └── report-template.md        # Template laporan + daftar prioritas mendesak
 ├── README.md                                 # Dokumentasi (Bahasa Indonesia)
 └── README.en.md                              # Documentation (English)

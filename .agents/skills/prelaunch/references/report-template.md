@@ -1,4 +1,4 @@
-# Pre-Launch Report Template (Item #28)
+# Pre-Launch Report Template (Phase 4)
 
 Use this template when delivering the final `/prelaunch` report. Match the user's language (Indonesian default below; switch headings to English if user writes in English). Keep secrets redacted at all times.
 
@@ -15,48 +15,51 @@ Use this template when delivering the final `/prelaunch` report. Match the user'
 
 ## Ringkasan Eksekutif
 
-- **PASS**: `<N>` / 28
-- **FAIL**: `<N>` / 28 (`<P0>` P0, `<P1>` P1, `<P2>` P2, `<P3>` P3)
-- **WARN**: `<N>` / 28
-- **MANUAL** (perlu cek dashboard/staging/prod): `<N>` / 28
-- **N/A**: `<N>` / 28
+- **PASS**: `<N>` / 31
+- **FAIL**: `<N>` / 31 (`<P0>` P0, `<P1>` P1, `<P2>` P2, `<P3>` P3)
+- **WARN**: `<N>` / 31
+- **MANUAL** (perlu cek dashboard/staging/prod): `<N>` / 31
+- **N/A**: `<N>` / 31
 
 > `<1–2 kalimat ringkas tentang kesiapan launch saat ini dan risiko terbesar yang ditemukan.>`
 
 ---
 
-## Checklist Lengkap 28 Item
+## Checklist Lengkap 31 Kontrol
 
-| # | Item Pemeriksaan | Status | Prioritas | Bukti / Catatan Singkat |
+| # | Kontrol Pemeriksaan | Status | Prioritas | Bukti / Catatan Singkat |
 |---|---|---|---|---|
 | 1 | Proper authentication | `PASS/FAIL/WARN/MANUAL/N/A` | `—/P0–P3` | `<file:line atau ringkasan>` |
-| 2 | Hide API keys | | | |
-| 3 | Secure your database | | | |
-| 4 | Enforce HTTPS | | | |
-| 5 | Hash passwords | | | |
-| 6 | Validate forms server-side | | | |
-| 7 | Protect against XSS | | | |
-| 8 | Log + monitor suspicious activity | | | |
-| 9 | Lock down admin routes | | | |
-| 10 | Use parameterized queries | | | |
-| 11 | Check environment variables | | | |
-| 12 | Add rate limiting | | | |
-| 13 | Restrict CORS settings | | | |
-| 14 | Add security headers | | | |
-| 15 | Secure session cookies | | | |
-| 16 | Add CSRF protection | | | |
-| 17 | Make password reset links expire | | | |
-| 18 | Restrict file upload types + sizes | | | |
-| 19 | Verify prices + payments | | | |
-| 20 | Disable production debug mode | | | |
-| 21 | Update vulnerable dependencies | | | |
-| 22 | Remove unused packages | | | |
-| 23 | Check for exposed files | | | |
-| 24 | Scan Git history for leaked secrets | | | |
-| 25 | Revoke + replace compromised keys | | | |
-| 26 | Run a thorough security review | | | |
-| 27 | Test the protections | | | |
-| 28 | Report of findings + fixes | `PASS` | `—` | Laporan ini |
+| 2 | Hash passwords | | | |
+| 3 | Lock down admin routes | | | |
+| 4 | Enforce object-level auth (IDOR / BOLA) | | | |
+| 5 | Secure session cookies | | | |
+| 6 | Add CSRF protection | | | |
+| 7 | Make password reset links expire | | | |
+| 8 | Hide API keys (no keys in frontend) | | | |
+| 9 | Secure your database | | | |
+| 10 | Validate env vars & `.gitignore` | | | |
+| 11 | Disable prod debug mode & source maps | | | |
+| 12 | Block `/.git`, `.env`, backups & exposed files | | | |
+| 13 | Scan Git history for leaked secrets | | | |
+| 14 | List compromised keys for revocation | | | |
+| 15 | Validate forms server-side | | | |
+| 16 | Protect against XSS | | | |
+| 17 | Use parameterized queries | | | |
+| 18 | Protect against SSRF, Open Redirect & Path Traversal | | | |
+| 19 | Restrict file upload types + sizes | | | |
+| 20 | Verify prices, payments & race conditions | | | |
+| 21 | Audit JWT & cryptography config | | | |
+| 22 | Enforce HTTPS & TLS verification | | | |
+| 23 | Log + monitor suspicious activity | | | |
+| 24 | Add rate limiting | | | |
+| 25 | Restrict CORS settings | | | |
+| 26 | Add security headers (HSTS & CSP) | | | |
+| 27 | Audit vulnerable dependencies | | | |
+| 28 | Audit unused packages | | | |
+| 29 | Keep private repos & previews protected | | | |
+| 30 | Disable folder listings | | | |
+| 31 | Check what each package ships | | | |
 
 ---
 
@@ -76,13 +79,14 @@ Kelompokkan temuan berdasarkan prioritas (`P0` → `P1` → `P2` → `P3`). Untu
 
 ---
 
-## Pengujian Proteksi (#27)
+## Pengujian Proteksi (Phase 3 — Test Like a Stranger)
 
 - **Build / Test yang dijalankan**: `<command + hasil singkat>`
+- **Probe lokal (jika server berjalan)**: `<hasil probe /.git, /.env, unauth API, IDOR, invalid input>`
 - **Verifikasi manual yang masih diperlukan di staging/production**:
   - [ ] `<contoh: cek HTTPS redirect & header live dengan curl -I>`
   - [ ] `<contoh: pastikan RLS aktif di dashboard Supabase production>`
-  - [ ] `<contoh: rotasi secret yang ditemukan di Check #25>`
+  - [ ] `<contoh: rotasi secret yang ditemukan di Check #14>`
 
 ---
 

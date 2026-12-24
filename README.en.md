@@ -2,12 +2,12 @@
 
 [Versi Bahasa Indonesia](./README.md)
 
-An AI Agent skill (built for Antigravity and compatible with the `SKILL.md` format) that runs a thorough **28-point security and readiness audit** before launching an application. Every report ends with a **launch verdict** (`NO-GO` / `GO WITH CONDITIONS` / `GO`) and a ranked list of the **most urgent fixes to tackle first**.
+An AI Agent skill (built for Antigravity and compatible with the `SKILL.md` format) that runs a thorough **31-point security, anti-cloning, and readiness audit** before launching an application. Every report ends with a **launch verdict** (`NO-GO` / `GO WITH CONDITIONS` / `GO`) and a ranked list of the **most urgent fixes to tackle first**.
 
 ## Key Features
 
 - **Simple trigger**: just type `/prelaunch` in your AI Agent chat.
-- **Read-only by default**: never modifies code, removes packages, or rewrites Git history without explicit confirmation.
+- **Read-only by default**: never modifies code, updates/removes packages, or rewrites Git history without explicit confirmation.
 - **Evidence-driven**: every status (`PASS`, `FAIL`, `WARN`, `MANUAL`, `N/A`) cites concrete `file:line`, config keys, or command output.
 - **Automatic secret redaction**: never prints full API keys, tokens, or private keys in reports.
 - **Clear prioritization**: findings are labeled **`P0`–`P3`**, ending with a focused top-urgency action plan.
@@ -16,50 +16,55 @@ An AI Agent skill (built for Antigravity and compatible with the `SKILL.md` form
 
 | Command | Description |
 | --- | --- |
-| `/prelaunch` | Full read-only 28-point audit of the current workspace |
+| `/prelaunch` | Full read-only 31-point audit of the current workspace |
 | `/prelaunch <path>` | Audit a specific subdirectory or repository path |
 | `/prelaunch --quick` | Fast pass focused on `P0`/`P1` launch blockers |
 | `/prelaunch --fix` | Full audit first, then apply safe fixes after user confirmation |
 
-## The 28-Point Checklist
+## The 31-Point Checklist
 
-### A. Identity, Authentication & Access Control
+### A. Identity, Authentication & Access Control (`1–7`)
 1. Proper authentication
-5. Hash passwords
-9. Lock down admin routes
-15. Secure session cookies
-16. Add CSRF protection
-17. Make password reset links expire
+2. Hash passwords
+3. Lock down admin routes
+4. Enforce object-level authorization (IDOR / BOLA)
+5. Secure session cookies
+6. Add CSRF protection
+7. Make password reset links expire
 
-### B. Secrets, Configuration & Data Exposure
-2. Hide API keys
-3. Secure your database
-11. Check environment variables
-20. Disable production debug mode
-23. Check for exposed files
-24. Scan Git history for leaked secrets
-25. Revoke + replace compromised keys
+### B. Secrets, Configuration & Data Exposure (`8–14`)
+8. Hide API keys (no keys in frontend)
+9. Secure your database
+10. Validate environment variables & `.gitignore`
+11. Disable production debug mode & source maps
+12. Block `/.git`, `.env`, backups & exposed files
+13. Scan Git history for leaked secrets
+14. List compromised keys for revocation & rotation
 
-### C. Input, Output & Business Logic
-6. Validate forms server-side
-7. Protect against XSS (Cross-Site Scripting)
-10. Use parameterized queries
-18. Restrict file upload types + sizes
-19. Verify prices + payments
+### C. Input, Output & Business Logic (`15–21`)
+15. Validate forms server-side
+16. Protect against XSS (Cross-Site Scripting)
+17. Use parameterized queries
+18. Protect against SSRF, Open Redirect & Path Traversal
+19. Restrict file upload types + sizes
+20. Verify prices, payments & race conditions
+21. Audit JWT & cryptography configuration
 
-### D. Transport, Headers & Runtime Hardening
-4. Enforce HTTPS
-8. Log + monitor suspicious activity
-12. Add rate limiting
-13. Restrict CORS settings
-14. Add security headers
+### D. Transport, Headers & Runtime Hardening (`22–26`)
+22. Enforce HTTPS & TLS verification
+23. Log + monitor suspicious activity
+24. Add rate limiting
+25. Restrict CORS settings
+26. Add security headers (including HSTS & CSP)
 
-### E. Supply Chain, Verification & Reporting
-21. Update vulnerable dependencies
-22. Remove unused packages
-26. Run a thorough security review
-27. Test the protections
-28. Report of findings + fixes
+### E. Supply Chain, Anti-Cloning & Package Hygiene (`27–31`)
+27. Audit vulnerable dependencies
+28. Audit unused packages
+29. Keep private repos & preview deployments protected
+30. Disable folder listings (directory indexing)
+31. Check what each package ships
+
+> Alongside these 31 controls, `/prelaunch` runs **Phase 3 (Test Like a Stranger)** for non-destructive verification and **Phase 4** to produce the structured report and urgent fix plan.
 
 ## Repository Structure
 
@@ -70,7 +75,7 @@ An AI Agent skill (built for Antigravity and compatible with the `SKILL.md` form
 │       └── prelaunch/
 │           ├── SKILL.md                      # Main instructions & 4-phase workflow
 │           └── references/
-│               ├── checks-catalog.md         # Search patterns & read-only commands for all 28 checks
+│               ├── checks-catalog.md         # Search patterns & read-only commands for all 31 controls
 │               └── report-template.md        # Report template + urgent priority section
 ├── README.md                                 # Documentation (Indonesian default)
 └── README.en.md                              # Documentation (English)
