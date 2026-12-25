@@ -1,6 +1,6 @@
-# Pre-Launch 31-Point Inspection Catalog
+# Pre-Launch 43-Point Inspection Catalog
 
-Quick reference of concrete patterns, files, and read-only commands for each of the 31 `/prelaunch` controls. Adapt patterns to the detected stack.
+Quick reference of concrete patterns, files, and read-only commands for each of the 43 `/prelaunch` controls. Adapt patterns to the detected stack.
 
 > Always run **read-only** commands during audit mode. Never print full secret values in output or reports.
 
@@ -194,3 +194,54 @@ Quick reference of concrete patterns, files, and read-only commands for each of 
 - **Check (read-only)**:
   - Publishable packages: run `npm pack --dry-run` (or `pnpm pack --dry-run`) and inspect `package.json` `files` and `.npmignore` to ensure tests, `.env*`, `src/`, docs, or internal scripts aren't unexpectedly included.
   - Web apps (`"private": true`): inspect production build output (`dist/`, `build/`, `.next/static/`) for unintended internal files, leftover test fixtures, or dev-only modules.
+
+---
+
+## Group F — UI Design, Responsiveness & Polish (`32–43`)
+
+> If the project has no user-facing UI (pure backend API, CLI, or library), mark items `32–43` as `N/A`.
+
+### 32. Responsive layout, `svh` & no horizontal overflow
+- **Look for**: `100vh` / `h-screen` / `min-h-screen` on full-screen mobile sections (replace with `100svh` / `h-svh` / `min-h-svh`); fixed pixel widths (`w-[600px]`, `width: 1200px`, `min-width` without responsive prefix); missing `<meta name="viewport" content="width=device-width, initial-scale=1">`.
+- **Check**: Multi-column grids (`grid-cols-3`, `flex-row`) that fail to stack on mobile (`grid-cols-1 md:grid-cols-3`), long unbroken strings/URLs without `break-words`/`truncate`, and wide tables without `overflow-x-auto` so nothing scrolls sideways.
+
+### 33. Visual hierarchy, alignment lines & typography
+- **Look for**: Too many distinct vertical alignment edges in one view (fewer alignment lines = cleaner scan); thin small text (`font-light` / `font-thin` / `font-weight: 100..300` paired with `text-xs` / `<= 13px`); weak visual separation where highlights/primary CTAs fail to stick out; broken `@font-face` / `next/font` links; cramped line-height on multi-line copy.
+
+### 34. Color contrast, same hue & theme consistency
+- **Look for**: Mixed neutral hues (e.g., warm `stone`/`zinc` mixed unintentionally with cool `slate`/`gray` — keep shades in the same hue); hardcoded colors (`text-white`, `bg-white`, `#fff`) colliding with `dark:` mode classes; muted/placeholder text failing WCAG AA contrast (`>= 4.5:1` normal text, `>= 3:1` large text/UI).
+
+### 35. Interactive states, one-line buttons & focus ring
+- **Look for**: Buttons wrapping onto two lines on mobile or narrow cards (add `whitespace-nowrap` and keep button labels concise); `outline-none` / `outline: 0` without a visible `focus-visible:ring-*` replacement (keep the focus ring); missing `hover:`, `disabled:`, or async loading states (`disabled={isLoading}` to prevent double-submit).
+
+### 36. Empty, loading & error states
+- **Look for**: Lists/tables/dashboards rendering `null`, blank space, or crashing on `data.length === 0`; missing loading skeletons/spinners during async fetch; raw error objects (`err.message`, JSON dumps) shown directly to users instead of friendly messages + retry action; missing custom `404` / `error.tsx` boundary.
+
+### 37. Form UX, urgency in words & clean copy
+- **Look for**: Passive/vague CTA and error copy instead of direct, active wording (*urgency in words*); inputs with only `placeholder` and no `<label>` or `aria-label`; wrong `type` (`type="text"` for email/password/number); missing inline error messages next to fields; leftover dev/template copy (`Lorem ipsum`, `TODO`, `Test User`, `Acme Corp`, `example.com`, dead `Coming soon` links).
+
+### 38. Assets, images, icons & media polish
+- **Look for**: Hardcoded local paths or broken URLs in `src="/..."`; `<img>` without `alt` attribute or explicit `width`/`height` / `aspect-*` (causing CLS); missing `favicon.ico` / `icon.*` / `apple-touch-icon`; mixed icon libraries or mismatched stroke weights/sizes.
+
+### 39. Accessibility (a11y) & semantic HTML
+- **Patterns**: `<div onClick={...}>`, `<span onClick={...}>` without `role="button"`/`tabIndex` (prefer native `<button>`); icon-only buttons without `aria-label` or `sr-only` text; skipped heading levels (`h1` -> `h4`) or multiple `<h1>`s; modals/drawers lacking `Esc` close or focus management.
+
+### 40. Meta tags, OG preview & render readiness
+- **Check** (`index.html`, `app/layout.tsx`, `next/head`, `useSeoMeta`):
+  - `<title>` and `<meta name="description">` present and non-generic (not `Vite App` / `Create Next App`).
+  - Open Graph & Twitter tags (`og:title`, `og:description`, `og:image`, `twitter:card`) configured with valid public preview images.
+  - Uncompressed multi-MB PNGs/GIFs/videos in `public/` or `assets/` that block initial paint.
+
+### 41. Design system & token adherence
+- **Look for**: Hardcoded hex/rgb colors (`#[0-9a-fA-F]{3,8}`, `rgb(`), arbitrary pixel spacing/radius (`p-[13px]`, `rounded-[7px]`, `text-[15px]`) bypassing the project's theme tokens (`tailwind.config.*`, CSS custom properties, or UI primitives).
+
+### 42. Smooth motion & GPU-composited (`>= 24fps`)
+- **Look for**: CSS transitions/keyframes animating layout-triggering properties (`transition-all`, `width`, `height`, `top`, `left`, `margin`, `padding`) instead of GPU-composited `transform` and `opacity` (keep motion `>= 24fps` / 60fps); missing `@media (prefers-reduced-motion: reduce)` or `motion-reduce:` support.
+
+### 43. CSS & typographic craft (shadows, gradients, code, quotes)
+- **Look for**:
+  - **Tint shadows on color**: Pure black/gray `box-shadow` (`rgba(0,0,0,...)`) on colored cards/buttons instead of surface-tinted shadows.
+  - **Eased gradients**: 2-stop `linear-gradient` spanning wide hue/lightness gaps causing muddy midpoints or banding (use multi-stop eased gradients or `in oklch`).
+  - **Fade overlaps as a group**: Applying `opacity` directly on overlapping child elements (avatar stacks, layered badges) instead of wrapping with `isolation: isolate` / group opacity.
+  - **Slashed zeros in code**: `<code>`, `<pre>`, API keys, and IDs missing `font-variant-numeric: slashed-zero tabular-nums` (or a slashed-zero monospace font).
+  - **Hang the quote marks**: Editorial `<blockquote>` / testimonials missing `hanging-punctuation: first` or negative indent so opening quotes hang outside the text margin.

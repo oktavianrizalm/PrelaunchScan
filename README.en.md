@@ -1,8 +1,8 @@
-# Pre-Launch Security & Readiness Skill (`/prelaunch`)
+# Pre-Launch Security, UI & Readiness Skill (`/prelaunch`)
 
 [Versi Bahasa Indonesia](./README.md)
 
-An AI Agent skill (built for Antigravity and compatible with the `SKILL.md` format) that runs a thorough **31-point security, anti-cloning, and readiness audit** before launching an application. Every report ends with a **launch verdict** (`NO-GO` / `GO WITH CONDITIONS` / `GO`) and a ranked list of the **most urgent fixes to tackle first**.
+An AI Agent skill (built for Antigravity and compatible with the `SKILL.md` format) that runs a thorough **43-point security, anti-cloning, UI design, and readiness audit** before launching an application. Every report ends with a **launch verdict** (`NO-GO` / `GO WITH CONDITIONS` / `GO`) and a ranked list of the **most urgent fixes to tackle first**.
 
 ## Key Features
 
@@ -16,12 +16,14 @@ An AI Agent skill (built for Antigravity and compatible with the `SKILL.md` form
 
 | Command | Description |
 | --- | --- |
-| `/prelaunch` | Full read-only 31-point audit of the current workspace |
+| `/prelaunch` | Full read-only 43-point audit (security + UI design) of the current workspace |
 | `/prelaunch <path>` | Audit a specific subdirectory or repository path |
 | `/prelaunch --quick` | Fast pass focused on `P0`/`P1` launch blockers |
+| `/prelaunch --security` | Audit security & technical readiness only (Group A–E, items `1–31`) |
+| `/prelaunch --ui` | Audit UI design, responsiveness & visual craft only (Group F, items `32–43`) |
 | `/prelaunch --fix` | Full audit first, then apply safe fixes after user confirmation |
 
-## The 31-Point Checklist
+## The 43-Point Checklist
 
 ### A. Identity, Authentication & Access Control (`1–7`)
 1. Proper authentication
@@ -64,7 +66,23 @@ An AI Agent skill (built for Antigravity and compatible with the `SKILL.md` form
 30. Disable folder listings (directory indexing)
 31. Check what each package ships
 
-> Alongside these 31 controls, `/prelaunch` runs **Phase 3 (Test Like a Stranger)** for non-destructive verification and **Phase 4** to produce the structured report and urgent fix plan.
+### F. UI Design, Responsiveness & Polish (`32–43`)
+> For backend-only, API, or CLI projects with no user-facing UI, Group F is automatically marked `N/A`.
+
+32. Responsive layout, `svh` & no horizontal overflow
+33. Visual hierarchy, alignment lines & typography
+34. Color contrast, same hue & theme consistency
+35. Interactive states, one-line buttons & focus ring
+36. Empty, loading & error states
+37. Form UX, urgency in words & clean copy
+38. Assets, images, icons & media polish
+39. Accessibility (a11y) & semantic HTML
+40. Meta tags, OG preview & render readiness
+41. Design system & token adherence
+42. Smooth motion & GPU-composited (`>= 24fps`)
+43. CSS & typographic craft (shadows, gradients, code, quotes)
+
+> Alongside these 43 controls, `/prelaunch` runs **Phase 3 (Test Like a Stranger)** for non-destructive verification and **Phase 4** to produce the structured report and urgent fix plan.
 
 ## Repository Structure
 
@@ -75,7 +93,7 @@ An AI Agent skill (built for Antigravity and compatible with the `SKILL.md` form
 │       └── prelaunch/
 │           ├── SKILL.md                      # Main instructions & 4-phase workflow
 │           └── references/
-│               ├── checks-catalog.md         # Search patterns & read-only commands for all 31 controls
+│               ├── checks-catalog.md         # Search patterns & read-only commands for all 43 controls
 │               └── report-template.md        # Report template + urgent priority section
 ├── README.md                                 # Documentation (Indonesian default)
 └── README.en.md                              # Documentation (English)

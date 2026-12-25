@@ -1,8 +1,8 @@
-# Pre-Launch Security & Readiness Skill (`/prelaunch`)
+# Pre-Launch Security, UI & Readiness Skill (`/prelaunch`)
 
 [English Version](./README.en.md)
 
-Skill untuk AI Agent (Antigravity & kompatibel dengan format `SKILL.md`) yang melakukan pemeriksaan keamanan, anti-cloning, dan kesiapan aplikasi menyeluruh terhadap **31 kontrol penting** sebelum aplikasi dirilis (*launch*). Di akhir laporan, AI Agent memberikan **verdict launch** (`NO-GO` / `GO WITH CONDITIONS` / `GO`) serta daftar **Rekomendasi Perbaikan Paling Mendesak** yang diurutkan berdasarkan tingkat risiko dan kemudahan perbaikan.
+Skill untuk AI Agent (Antigravity & kompatibel dengan format `SKILL.md`) yang melakukan pemeriksaan keamanan, anti-cloning, desain UI, dan kesiapan aplikasi menyeluruh terhadap **43 kontrol penting** sebelum aplikasi dirilis (*launch*). Di akhir laporan, AI Agent memberikan **verdict launch** (`NO-GO` / `GO WITH CONDITIONS` / `GO`) serta daftar **Rekomendasi Perbaikan Paling Mendesak** yang diurutkan berdasarkan tingkat risiko dan kemudahan perbaikan.
 
 ## Fitur Utama
 
@@ -16,12 +16,14 @@ Skill untuk AI Agent (Antigravity & kompatibel dengan format `SKILL.md`) yang me
 
 | Command | Fungsi |
 | --- | --- |
-| `/prelaunch` | Audit penuh 31 kontrol (read-only) pada workspace saat ini |
+| `/prelaunch` | Audit penuh 43 kontrol (keamanan + desain UI, read-only) pada workspace saat ini |
 | `/prelaunch <path>` | Audit subfolder atau path repositori tertentu |
 | `/prelaunch --quick` | Pemeriksaan cepat fokus ke blocker `P0`/`P1` |
+| `/prelaunch --security` | Audit keamanan & teknis saja (Group A–E, poin `1–31`) |
+| `/prelaunch --ui` | Audit desain UI, responsivitas & visual craft saja (Group F, poin `32–43`) |
 | `/prelaunch --fix` | Audit penuh terlebih dahulu, lalu terapkan perbaikan aman setelah konfirmasi pengguna |
 
-## Daftar 31 Kontrol Pemeriksaan
+## Daftar 43 Kontrol Pemeriksaan
 
 ### A. Identitas, Autentikasi & Kontrol Akses (`1–7`)
 1. Proper authentication
@@ -64,7 +66,23 @@ Skill untuk AI Agent (Antigravity & kompatibel dengan format `SKILL.md`) yang me
 30. Disable folder listings (directory indexing)
 31. Check what each package ships
 
-> Selain 31 kontrol di atas, alur `/prelaunch` juga menjalankan **Phase 3 (Test Like a Stranger)** untuk pengujian non-destruktif dan **Phase 4** untuk menyusun laporan serta daftar prioritas perbaikan paling mendesak.
+### F. UI Design, Responsiveness & Polish (`32–43`)
+> Untuk proyek backend-only / API / CLI tanpa antarmuka, Group F otomatis ditandai `N/A`.
+
+32. Responsive layout, `svh` & no horizontal overflow
+33. Visual hierarchy, alignment lines & typography
+34. Color contrast, same hue & theme consistency
+35. Interactive states, one-line buttons & focus ring
+36. Empty, loading & error states
+37. Form UX, urgency in words & clean copy
+38. Assets, images, icons & media polish
+39. Accessibility (a11y) & semantic HTML
+40. Meta tags, OG preview & render readiness
+41. Design system & token adherence
+42. Smooth motion & GPU-composited (`>= 24fps`)
+43. CSS & typographic craft (shadows, gradients, code, quotes)
+
+> Selain 43 kontrol di atas, alur `/prelaunch` juga menjalankan **Phase 3 (Test Like a Stranger)** untuk pengujian non-destruktif dan **Phase 4** untuk menyusun laporan serta daftar prioritas perbaikan paling mendesak.
 
 ## Struktur Repositori
 
@@ -75,7 +93,7 @@ Skill untuk AI Agent (Antigravity & kompatibel dengan format `SKILL.md`) yang me
 │       └── prelaunch/
 │           ├── SKILL.md                      # Instruksi utama & alur 4 fase
 │           └── references/
-│               ├── checks-catalog.md         # Pola pencarian & command audit untuk 31 kontrol
+│               ├── checks-catalog.md         # Pola pencarian & command audit untuk 43 kontrol
 │               └── report-template.md        # Template laporan + daftar prioritas mendesak
 ├── README.md                                 # Dokumentasi (Bahasa Indonesia)
 └── README.en.md                              # Documentation (English)

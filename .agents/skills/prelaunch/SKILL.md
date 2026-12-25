@@ -1,22 +1,25 @@
 ---
 name: prelaunch
 description: >-
-  Run a comprehensive 31-point pre-launch security, anti-cloning, and readiness
-  audit on an application before going live, ending with a prioritized list of
-  the most urgent fixes. Triggered when the user types "/prelaunch" (optionally
-  with arguments like a target path, "--quick", or "--fix"), or asks for a
-  pre-launch security checklist / pemeriksaan keamanan sebelum launch aplikasi.
+  Run a comprehensive 43-point pre-launch security, anti-cloning, UI design, and
+  readiness audit on an application before going live, ending with a
+  prioritized list of the most urgent fixes. Triggered when the user types
+  "/prelaunch" (optionally with arguments like a target path, "--quick",
+  "--security", "--ui", or "--fix"), or asks for a pre-launch security/UI
+  checklist / pemeriksaan keamanan & UI sebelum launch aplikasi.
 ---
 
-# Pre-Launch Security & Readiness Audit (`/prelaunch`)
+# Pre-Launch Security, UI & Readiness Audit (`/prelaunch`)
 
-Audit the target codebase/application against all **31 pre-launch controls**, verify protections with non-destructive stranger testing, and deliver an actionable report ending with the **most urgent fixes to resolve first**.
+Audit the target codebase/application against all **43 pre-launch controls** (31 security/readiness + 12 UI design/UX/visual craft), verify protections with non-destructive stranger testing, and deliver an actionable report ending with the **most urgent fixes to resolve first**.
 
 ## Invocation Modes
 
-- `/prelaunch` — Full 31-point read-only audit of the current workspace.
+- `/prelaunch` — Full 43-point read-only audit (security + UI design) of the current workspace.
 - `/prelaunch <path>` — Audit a specific subdirectory or repo path.
-- `/prelaunch --quick` — Fast pass focused on `P0`/`P1` blockers (secrets, auth, DB, payment, exposed files, source maps, debug mode, git history, vulnerable deps). Still list all 31 items (mark skipped deep items as `MANUAL` / not inspected).
+- `/prelaunch --quick` — Fast pass focused on `P0`/`P1` blockers (secrets, auth, DB, payment, exposed files, source maps, debug mode, git history, vulnerable deps, and critical UI blockers). Still list all 43 items (mark skipped deep items as `MANUAL` / not inspected).
+- `/prelaunch --security` — Audit security & technical readiness only (Group A–E, items `1–31`).
+- `/prelaunch --ui` — Audit UI design, responsiveness & visual craft only (Group F, items `32–43`).
 - `/prelaunch --fix` — Run the full audit first, present the report and urgent priority list, then apply safe fixes **after** user confirmation (never silently rotate keys, rewrite git history, or touch live production).
 
 ## Core Operating Rules
@@ -32,14 +35,14 @@ Audit the target codebase/application against all **31 pre-launch controls**, ve
 
 Quickly map the project before checking individual items:
 - Read root manifests (`package.json`, `pyproject.toml`, `requirements.txt`, `go.mod`, `composer.json`, `Cargo.toml`, `Gemfile`, etc.).
-- Identify framework (Next.js, Express, Django, FastAPI, Laravel, Rails, Go, etc.), database/ORM, auth mechanism, payment SDK (Stripe, Midtrans, Xendit, Paddle, etc.), file upload handler, deployment config (`Dockerfile`, `vercel.json`, `wrangler.*`, `netlify.toml`, `.github/workflows/`), and `.gitignore`.
+- Identify framework (Next.js, Express, Django, FastAPI, Laravel, Rails, Go, etc.), UI/styling stack (Tailwind CSS, CSS Modules, styled-components, component library, or backend/API/CLI-only), database/ORM, auth mechanism, payment SDK (Stripe, Midtrans, Xendit, Paddle, etc.), file upload handler, deployment config (`Dockerfile`, `vercel.json`, `wrangler.*`, `netlify.toml`, `.github/workflows/`), and `.gitignore`.
 - Check if the workspace is a git repository (`git rev-parse --is-inside-work-tree`) so Check #13 can run safely.
 
-### Phase 2: Audit All 31 Controls
+### Phase 2: Audit All 43 Controls
 
 Read [checks-catalog.md](./references/checks-catalog.md) for concrete search patterns, commands, and stack-specific red flags.
 
-Evaluate **every** item (`1–31`) and assign one status:
+Evaluate **every** item (`1–43`) and assign one status:
 - `PASS` — Verified protected with evidence.
 - `FAIL` — Confirmed missing, broken, or misconfigured (cite `file:line` or command output).
 - `WARN` — Partially implemented, weak default, or risky pattern needing hardening.
@@ -87,21 +90,36 @@ Evaluate **every** item (`1–31`) and assign one status:
 30. **Disable folder listings (directory indexing)** — Ensure directory auto-indexing is off across web servers, frameworks, and storage buckets (`autoindex off;` in Nginx, `Options -Indexes` in Apache, no `serve-index` in Express, S3/R2/GCS public listing disabled).
 31. **Check what each package ships** — For publishable packages, audit `package.json` (`files`, `.npmignore`) and `npm pack --dry-run`; for web apps, inspect production build output (`dist/`, `.next/`, `build/`) to ensure no internal source, tests, `.env`, or unintended assets are shipped.
 
+#### Group F — UI Design, Responsiveness & Polish (Mark `N/A` for Backend/API/CLI-only projects)
+32. **Responsive layout, `svh` & no horizontal overflow** — Ensure nothing scrolls sideways across mobile (`375px`), tablet (`768px`), and desktop (`1280px+`); use `svh` (`100svh`/`h-svh`, not `100vh`/`h-screen`) for full-screen mobile sections so address bars don't clip content.
+33. **Visual hierarchy, alignment lines & typography** — Use fewer alignment lines across the layout; make highlights stick out; avoid thin small text (light weights `< 400` at small sizes `<= 13px`); keep type scale, line-height, and spacing consistent.
+34. **Color contrast, same hue & theme consistency** — Ensure text and icon contrast meets WCAG AA (`>= 4.5:1` normal text, `>= 3:1` large text/UI), keep neutral shades in the same hue, and verify Light/Dark mode legibility.
+35. **Interactive states, one-line buttons & focus ring** — Keep buttons on one line (`whitespace-nowrap`/concise labels), keep the focus ring (`focus-visible`), and verify `hover`, `active`, `disabled`, and async loading states.
+36. **Empty, loading & error states** — Provide clear UI for empty data (with helpful CTA), loading states (skeleton/spinner), recoverable error states (friendly message + retry), and custom `404`/`500` pages.
+37. **Form UX, urgency in words & clean copy** — Pair inputs with visible labels, show inline validation near fields, use proper input types, write active copy with urgency in words for CTAs/errors, and remove all *lorem ipsum* or dev placeholders.
+38. **Assets, images, icons & media polish** — Ensure no broken images (`404`), stable dimensions/aspect ratios (preventing CLS), descriptive `alt` text, favicon/app icons configured, and consistent icon styles.
+39. **Accessibility (a11y) & semantic HTML** — Use semantic elements (`<main>`, `<nav>`, `<button>` instead of `<div onClick>`), `aria-label` on icon-only controls, logical heading hierarchy (`h1` -> `h2`), and working keyboard navigation (`Tab`/`Esc`).
+40. **Meta tags, OG preview & render readiness** — Configure meta tags + preview image (`<title>`, `meta description`, `og:title`, `og:description`, `og:image`), and avoid unoptimized/oversized render-blocking assets.
+41. **Design system & token adherence** — Use the project's design system, theme tokens, and shared primitives for colors, spacing, radius, and typography rather than hardcoded magic values.
+42. **Smooth motion & GPU-composited (`>= 24fps`)** — Ensure animations run smoothly (`>= 24fps`, targeting 60fps) by animating `transform`/`opacity` instead of layout-triggering properties (`width`, `height`, `top`, `left`), and respect `prefers-reduced-motion`.
+43. **CSS & typographic craft (shadows, gradients, code, quotes)** — Tint shadows on colored surfaces (no muddy black shadows), use eased gradients (no harsh banding), fade overlaps as a group (`isolation: isolate` / wrapper opacity), use slashed zeros in code (`slashed-zero tabular-nums`), and hang the quote marks on editorial blockquotes.
+
 ### Phase 3: Test Protections (Test Like a Stranger)
 
 Run available non-destructive verification in the workspace (build, typecheck, lint, existing tests) and, when a local/staging server is reachable, probe from an unauthenticated stranger / low-privilege perspective:
 - Probe `/.git/HEAD`, `/.env`, `/backup.zip`, `/*.js.map`, and directory URLs (`/assets/`, `/uploads/`) to confirm `403`/`404` and no folder listing.
 - Send unauthenticated requests to protected/admin API routes to confirm `401`/`403` (never `200` with data).
 - Test cross-user/IDOR access and malformed input (`400`/`422` without stack traces).
+- For UI projects, check rendered pages (if a dev server/browser tool is available) for console/runtime errors, broken assets, mobile overflow, and interactive states; mark live visual checks as `MANUAL` when no browser is attached.
 - Clearly distinguish **tested locally** vs **needs staging/live verification** in the report.
 
 ### Phase 4: Score Urgency, Determine Verdict & Deliver Report
 
 Assign every `FAIL` and `WARN` finding an urgency tier:
-- **`P0 — BLOCKER`** — Direct compromise, data breach, payment loss, or exposed live secret (e.g., leaked live keys in repo/git, unauth admin routes, SQLi/RCE, client-trusted payment amounts, plaintext passwords, disabled auth/RLS on sensitive data). **Must fix before launch.**
-- **`P1 — TINGGI`** — High-risk exploitability or major compliance/security gap (e.g., missing CSRF on cookie auth, XSS, IDOR, SSRF, missing rate limit on auth/OTP, CORS wildcard + credentials, missing password reset expiry, unrestricted file upload, High/Critical reachable CVE, production debug mode/source maps on). **Strongly recommended before public traffic.**
-- **`P2 — SEDANG`** — Meaningful defense-in-depth gap (e.g., missing CSP/security headers, incomplete cookie flags, unused dependencies, weak logging/alerting). **Fix in the first week after launch.**
-- **`P3 — RENDAH`** — Hygiene & hardening improvements (e.g., minor low-severity transitive dep, tightening header directives, documentation cleanup). **Backlog.**
+- **`P0 — BLOCKER`** — Direct compromise, data breach, payment loss, exposed live secret, or UI crash/overlap that completely blocks a core user flow (e.g., leaked live keys in repo/git, unauth admin routes, SQLi/RCE, client-trusted payment amounts, plaintext passwords, disabled auth/RLS on sensitive data, blank screen on main route). **Must fix before launch.**
+- **`P1 — TINGGI`** — High-risk exploitability, major security gap, or severe launch-blocking UX defect (e.g., missing CSRF on cookie auth, XSS, IDOR, SSRF, missing rate limit on auth/OTP, CORS wildcard + credentials, missing password reset expiry, unrestricted file upload, High/Critical reachable CVE, production debug mode/source maps on, severe mobile layout breakage, *lorem ipsum*/dummy copy in public pages, forms without error/loading feedback). **Strongly recommended before public traffic.**
+- **`P2 — SEDANG`** — Meaningful defense-in-depth or UX polish gap (e.g., missing CSP/security headers, incomplete cookie flags, unused dependencies, weak logging/alerting, missing `focus-visible`, plain empty states, missing OG tags/favicon, minor contrast issues). **Fix in the first week after launch.**
+- **`P3 — RENDAH`** — Hygiene, hardening & visual refinement (e.g., minor low-severity transitive dep, tightening header directives, minor spacing/icon inconsistency, documentation cleanup). **Backlog.**
 
 Compute **Launch Verdict**:
 - **`NO-GO`** — Any `P0` issue exists (or a critical secret requires rotation).
